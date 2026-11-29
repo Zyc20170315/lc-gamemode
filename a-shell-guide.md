@@ -2,34 +2,63 @@
 
 两条路，任选：
 
-- **路线 1（推荐，不碰「文件」App）**：脚本托管在 `github.com/Zyc20170315/lc-gamemode`，a-Shell 里直接联网拉。
-- **路线 2**：用 `pickFolder` 把本地的 zip 读进 a-Shell。
+- **路线 1（推荐）**：一条命令联网拉，脚本自动落到 `~/Documents/lc-gamemode`。
+- **路线 2**：用 `pickFolder` 读本地的 zip（网络不通时用）。
 
 ---
 
-## 路线 1：直接联网拉（三条命令）
+## 路线 1：一条命令（不碰「文件」App）
 
-打开 a-Shell，逐行粘贴：
+打开 a-Shell，确认提示符是 `[Documents]$`，然后**复制粘贴**这一行：
+
+```
+python3 -c "import urllib.request as r;exec(r.urlopen('https://raw.githubusercontent.com/Zyc20170315/lc-gamemode/main/install.py').read().decode())"
+```
+
+它会自己建目录、依次下载 5 个文件（`raw` → `jsDelivr` → `ghproxy` 自动换源）。成功时打印：
+
+```
+目标目录: /private/var/mobile/.../Documents/lc-gamemode
+  已获取 update.py (6621 B)
+  已获取 patch_lc_gamemode.py (8686 B)
+  已获取 verify_deliverables.py (4694 B)
+  已获取 README.md (10052 B)
+  已获取 a-shell-guide.md (3668 B)
+
+完成。下一步：
+  cd .../lc-gamemode
+  python3 update.py --channel nightly
+```
+
+然后照它最后两行来：
 
 ```sh
-mkdir -p ~/Documents/lc-gamemode && cd ~/Documents/lc-gamemode
-python3 -c "import urllib.request as u;u.urlretrieve('https://cdn.jsdelivr.net/gh/Zyc20170315/lc-gamemode@main/install.sh','install.sh')" && sh install.sh
+cd ~/Documents/lc-gamemode
 python3 update.py --channel nightly
 ```
 
-- 第 2 行是"引导"：先取 `install.sh`，再由它逐个下载其余脚本（内部会**依次尝试 jsDelivr → GitHub raw → ghproxy** 三个源）。
-- 如果第 2 行报 404 或网络错误，把地址里的 `cdn.jsdelivr.net/gh/Zyc20170315/lc-gamemode@main/`
-  换成 `raw.githubusercontent.com/Zyc20170315/lc-gamemode/main/` 再试。
-- 全程用 `python3` 下载，不依赖 a-Shell 是否带 `curl`。
-- 首次下载约 23MB，**别锁屏、别切走**（a-Shell 切后台会被挂起）。
-
-成功时最后几行：
+首次下载约 23MB，**别锁屏、别切走**。成功时：
 
 ```
 完成：./LiveContainer+SideStore_3.8.14_GameMode.ipa
   版本 3.8.14 (...) · 22.9 MB
   sha256 9739619c...
 ```
+
+### 这一行太长、被终端截断了？
+
+分两步，每条都短：
+
+```
+python3 -c "import urllib.request as r;open('install.py','wb').write(r.urlopen('https://raw.githubusercontent.com/Zyc20170315/lc-gamemode/main/install.py').read())"
+python3 install.py
+```
+
+第二条会打印同样的"下一步"。
+
+> ⚠️ 别把 `install.sh` 的**正文**粘进 shell。它不是命令，粘进去会把第 2 行的 heredoc
+> 变成 Python 交互解释器（你会看到 `Python 3.x ... Type "help"...`），后面所有命令都会失效。
+> 真进了那个状态就按 `Ctrl-D`（或输入 `exit()`）退回 `[Documents]$`。
 
 ## 路线 2：用 pickFolder 读本地 zip
 
@@ -71,12 +100,13 @@ python3 update.py --use-cache               # 复用 src/ 里上次下载的包
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `python3: command not found` | 不在 a-Shell 里 | 回到 a-Shell，`python3 -V` 应显示 `Python 3.11.x` |
-| 引导那行报 404 / 超时 | jsDelivr 未索引或网络受限 | 换成 `raw.githubusercontent.com` 地址；或重试 |
-| `有文件没下成` | 三个源都不通 | 换网络重试；或用路线 2 的 zip |
+| `set: command not found` / `BRANCH=... not found` | 把 `install.sh` 正文粘进了 shell | 按 `Ctrl-D` 退出，改用路线 1 的一行命令 |
+| 光标前是 `>>>` 或 `>>>>` | 进了 Python 交互模式 | 输入 `exit()` 或按 `Ctrl-D` 回到 `[Documents]$` |
+| `python3: command not found` | 不在 a-Shell 里 | 回到 a-Shell，`python3 -V` 看版本 |
+| `can't open file '.../update.py'` | 不在 `~/Documents/lc-gamemode` 里 | 先 `cd ~/Documents/lc-gamemode`，或先跑路线 1 下载 |
+| 一行命令报 404 / 超时 | raw 源受限 | 把 `raw.githubusercontent.com/Zyc20170315/lc-gamemode/main/` 换成 `cdn.jsdelivr.net/gh/Zyc20170315/lc-gamemode@main/` |
 | `File is not a zip file` | 下载不完整 | 重跑；或浏览器下好再用 `--input` |
 | `Bundle ID 不是 LiveContainer: ...` | 给错了 IPA | 确认是 LiveContainer / LiveContainer+SideStore |
-| `--use-cache 但 ... 不存在` | 还没下过包 | 去掉 `--use-cache` 先跑一次 |
 | 中文显示成方块 | a-Shell 字体不含中文 | 不影响结果，看 `OK` / `sha256` 两行 |
 
 ## 可选：做成桌面一键
