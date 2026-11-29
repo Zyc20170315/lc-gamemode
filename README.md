@@ -34,7 +34,7 @@ LiveContainer 的 entitlements 里本来就有
 | `update.py` | **一条命令更新**：下载 → 打补丁 → 校验 → 命名（本机/a-Shell/macOS 通用） | — |
 | `patch_lc_gamemode.py` | 只打补丁（可作为库 import：`patch_ipa()`） | — |
 | `verify_deliverables.py` | 独立验收（逐条比对字节、键、entitlements） | — |
-| `src/` | 官方原始 IPA 缓存，兼作回退用 | — |
+| `.cache/` | 官方原始 IPA 缓存（隐藏目录，别装它，只有 ~6GB） | — |
 
 ## 改了什么（只有这些）
 
@@ -73,14 +73,21 @@ LiveContainer 的 entitlements 里本来就有
 
 1. 打开 LiveContainer 时，屏幕顶部应出现 **Game Mode** 的系统提示（这就是维护者嫌烦的那个横幅）。
 2. 用 MeloNX / RamBench 之类看可用内存：应从 ~6GB 变成 ~7.5GB（8GB 机型）。
-3. 想确认包本身：`python3 verify_deliverables.py` 全绿即一致。
+3. 想确认包本身：`python3 update.py --check 你装的那个.ipa` —— 打印 `✅ 这个包可以装` 就对了；
+   打印 `❌ 这是原始包` 说明装错了（见下面「装了还是 6 GB？」）。
 
 ## 回退
 
 装回官方原版即可，同样是覆盖安装：
 
-- `src/LiveContainer+SideStore_nightly.ipa`（官方 nightly）
-- `src/LiveContainer+SideStore_stable.ipa`（官方 `releases/latest`，当前 3.8.0）
+- `.cache/LiveContainer+SideStore_nightly.ipa`（官方 nightly）
+- `.cache/LiveContainer+SideStore_stable.ipa`（官方 `releases/latest`，当前 3.8.0）
+
+## 装了还是 6 GB？（排错三步）
+
+1. `python3 update.py --check 你装的那个.ipa` —— 先确认装的是 `*_GameMode.ipa` 而不是 `.cache/` 里的原始包；
+2. SideStore 里关掉 LiveContainer 的自动更新（否则会被官方包顶回 ~6 GB）；
+3. 装完杀掉 LiveContainer 再开，必要时重启一次（Game Mode 标志在安装时登记）。
 
 ## 已知限制 / 代价
 
@@ -127,7 +134,8 @@ python3 update.py --channel nightly
 
 - a-Shell 里只有 `~/Documents` 可写，它就是「文件」里的 a-Shell 目录；`cd` 不带参数会回到这里。
 - 解压用 `python3 -m zipfile`（标准库），不依赖有没有装 unzip。
-- 默认每次都重新下载拿最新版；`--use-cache` 才复用 `src/` 里的旧包。
+- 默认每次都重新下载拿最新版；`--use-cache` 才复用 `.cache/` 里的旧包。
+- 复核任意 ipa：`python3 update.py --check 某个.ipa`（会告诉你这个包是不是带 Game Mode）。
 - 更省事：快捷指令 App 里用 a-Shell 的 `Execute Command` 把上面 `cd` + `python3` 做成一个快捷指令，桌面一键更新。
 - 详细分步（含报错对照表）见 [`a-shell-guide.md`](a-shell-guide.md)。
 
@@ -178,7 +186,8 @@ done
 | 稳定版二合一 | `python3 update.py --channel stable` |
 | 只要 LC 本体 | `python3 update.py --variant standalone` |
 | 用已下载的 IPA（离线） | `python3 update.py --input 某.ipa` |
-| 复用 `src/` 缓存、不联网 | `python3 update.py --use-cache` |
+| 复用 `.cache/` 缓存、不联网 | `python3 update.py --use-cache` |
+| 检查某个 ipa 是否带 Game Mode | `python3 update.py --check 某个.ipa` |
 
 ## 参考
 
