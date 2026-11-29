@@ -29,7 +29,8 @@ LiveContainer 的 entitlements 里本来就有
 | `LiveContainer+SideStore_3.8.14_GameMode.ipa` | **首选**。nightly（2026‑11‑27 构建，3.8.14），当前对 iOS 27 适配最好，22.9 MB | `9739619cc3fcfc32333c5f55936675736f95a2b87859189666d5dd4d12b50c8c` |
 | `LiveContainer+SideStore_3.8.0_GameMode.ipa` | 备选。稳定版 3.8.0（官方标注已过时），33.8 MB | `fbf2b66e272bf5cc73f27f644de85dd6834ddcc9aa10c9c71ca3b36308d919e2` |
 | `LiveContainer_3.8.14_GameMode.ipa` | 附赠：只有 LC 本体（不含 SideStore），4.8 MB | `d2a4b240ad18702b8250fb8687ef005b99bf2b58ccf764f417450a41653331f6` |
-| `install.sh` | 一键拉取脚本（从下面那个仓库，三源回退） | — |
+| `install.py` | **一行引导**（a-Shell 里粘贴即可，无 heredoc） | — |
+| `install.sh` | 备用的一键拉取（三源回退，适合存成文件后 `sh install.sh`） | — |
 | `update.py` | **一条命令更新**：下载 → 打补丁 → 校验 → 命名（本机/a-Shell/macOS 通用） | — |
 | `patch_lc_gamemode.py` | 只打补丁（可作为库 import：`patch_ipa()`） | — |
 | `verify_deliverables.py` | 独立验收（逐条比对字节、键、entitlements） | — |
@@ -102,19 +103,25 @@ LiveContainer 的 entitlements 里本来就有
 
 ### 姿势 B：手机自助（a-Shell，推荐你掌握）
 
-1. App Store 装 [a-Shell](https://apps.apple.com/app/a-shell/id1473805438)：免费，自带**完整 CPython 3.11**，标准库齐全，不需要 pip。
+1. App Store 装 [a-Shell](https://apps.apple.com/app/a-shell/id1473805438)：免费，自带**完整 CPython**（你这台是 3.13），标准库齐全，不需要 pip。
 2. 二选一：
-   - **联网拉（推荐，不碰「文件」App）**：脚本也托管在 [`Zyc20170315/lc-gamemode`](https://github.com/Zyc20170315/lc-gamemode)，a-Shell 里直接取（命令见下）；
+   - **联网拉（推荐，不碰「文件」App）**：脚本托管在 [`Zyc20170315/lc-gamemode`](https://github.com/Zyc20170315/lc-gamemode)；
    - **本地 zip**：把 `lc-gamemode-tools.zip` 放进「文件 → 我的 iPhone → a-Shell」（看不到该目录就用 `pickFolder`）。
-3. 打开 a-Shell，逐行粘贴：
+3. 打开 a-Shell，**复制粘贴**这一行（它自己建 `~/Documents/lc-gamemode` 并下载全部脚本）：
+
+```
+python3 -c "import urllib.request as r;exec(r.urlopen('https://raw.githubusercontent.com/Zyc20170315/lc-gamemode/main/install.py').read().decode())"
+```
+
+然后按它打印的两行执行：
 
 ```sh
-mkdir -p ~/Documents/lc-gamemode && cd ~/Documents/lc-gamemode
-python3 -c "import urllib.request as u;u.urlretrieve('https://cdn.jsdelivr.net/gh/Zyc20170315/lc-gamemode@main/install.sh','install.sh')" && sh install.sh
+cd ~/Documents/lc-gamemode
 python3 update.py --channel nightly
 ```
 
-（走本地 zip 的话：`cd ~/Documents && python3 -m zipfile -e lc-gamemode-tools.zip lc-gamemode && cd lc-gamemode` 后再跑最后一行。）
+（走本地 zip 的话：`cd ~/Documents && python3 -m zipfile -e lc-gamemode-tools.zip lc-gamemode && cd lc-gamemode` 后再跑最后一行。
+⚠️ 别把 `install.sh` 正文粘进 shell——它第 2 行的 heredoc 会把你带进 Python 解释器，之后所有命令都失效。）
 
 4. `mv *.ipa ~/Documents/` 把产物挪出来；SideStore →「＋」→ 从文件选它，覆盖安装。
 
