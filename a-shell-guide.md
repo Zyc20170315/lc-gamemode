@@ -19,11 +19,11 @@ python3 -c "import urllib.request as r;exec(r.urlopen('https://raw.githubusercon
 
 ```
 目标目录: /private/var/mobile/.../Documents/lc-gamemode
-  已获取 update.py (6621 B)
-  已获取 patch_lc_gamemode.py (8686 B)
-  已获取 verify_deliverables.py (4694 B)
-  已获取 README.md (10052 B)
-  已获取 a-shell-guide.md (3668 B)
+  已获取 update.py (... B)
+  已获取 patch_lc_gamemode.py (... B)
+  已获取 verify_deliverables.py (... B)
+  已获取 README.md (... B)
+  已获取 a-shell-guide.md (... B)
 
 完成。下一步：
   cd .../lc-gamemode
@@ -40,9 +40,13 @@ python3 update.py --channel nightly
 首次下载约 23MB，**别锁屏、别切走**。成功时：
 
 ```
-完成：./LiveContainer+SideStore_3.8.14_GameMode.ipa
+========================================================
+要安装的文件（就这一个）：
+  .../lc-gamemode/LiveContainer+SideStore_3.8.14_GameMode.ipa
   版本 3.8.14 (...) · 22.9 MB
+  游戏模式键: GCSupportsGameMode=True  LSSupportsGameMode=True
   sha256 9739619c...
+========================================================
 ```
 
 ### 这一行太长、被终端截断了？
@@ -93,8 +97,25 @@ SideStore → 右上「＋」→ 从文件选择 → 选出新 IPA → **覆盖�
 python3 update.py --channel stable          # 稳定版二合一
 python3 update.py --variant standalone      # 只要 LC 本体
 python3 update.py --input 已下载.ipa        # 离线，用本地文件
-python3 update.py --use-cache               # 复用 src/ 里上次下载的包
+python3 update.py --use-cache               # 复用 .cache/ 里上次下载的包
+python3 update.py --check 某个.ipa          # 检查一个 ipa 是否带 Game Mode
 ```
+
+## 装了还是 6 GB？按顺序查
+
+1. **先确认你装的是哪个文件**（最容易错的一步）：
+
+```sh
+python3 update.py --check ~/Documents/LiveContainer+SideStore_3.8.14_GameMode.ipa
+```
+
+- 打印 `✅ 这个包可以装` → 包是对的，往下查第 2、3 步；
+- 打印 `❌ 这是原始包` → 装错了，装的是 `.cache/` 里那种原始包，换 `*_GameMode.ipa` 重装。
+
+2. **SideStore 里关掉 LiveContainer 的自动更新**：否则它会把官方包（不带 Game Mode）重新装回来，
+   内存就回到 ~6 GB。别点「Update All」。
+
+3. **装完先上滑杀掉 LiveContainer 再打开**；还不行就重启一次手机 —— Game Mode 标志是在安装时登记的。
 
 ## 常见报错对照
 
@@ -108,6 +129,7 @@ python3 update.py --use-cache               # 复用 src/ 里上次下载的包
 | `File is not a zip file` | 下载不完整 | 重跑；或浏览器下好再用 `--input` |
 | `Bundle ID 不是 LiveContainer: ...` | 给错了 IPA | 确认是 LiveContainer / LiveContainer+SideStore |
 | 中文显示成方块 | a-Shell 字体不含中文 | 不影响结果，看 `OK` / `sha256` 两行 |
+| 装完还是 6 GB | 装错包 / 被 SideStore 更新回去 / 没重启 | 按上面「装了还是 6 GB？」三步查 |
 
 ## 可选：做成桌面一键
 
